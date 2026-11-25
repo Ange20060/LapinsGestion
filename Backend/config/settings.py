@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     'rest_framework',  # Django REST Framework pour les API
     'corsheaders',  # Gestion des en-têtes CORS pour les requêtes cross-origin
     'rest_framework.authtoken',  # Gestion des tokens d'authentification pour les API
+    'rabbits.apps.RabbitsConfig',
 ]
 #Utilisateurs personalisés
 AUTH_USER_MODEL = 'accounts.User'  # Utilisation du modèle User personnalisé défini dans
@@ -153,6 +154,10 @@ REST_FRAMEWORK = {
     'DEFAULT_RENDERER_CLASSES': [
         'rest_framework.renderers.JSONRenderer',
     ],
+    'DEFAULT_PAGINATION_CLASS':(
+        "rest_framework.pagination.PageNumberPagination"
+    ),
+    'PAGE_SIZE':20,
 }
 
 #CORS

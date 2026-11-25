@@ -40,7 +40,7 @@ class LoginView(APIView):
       return invalid_response
     if user.pin_locked_until and user.pin_locked_until <= timezone.now():
       user.pin_locked_until = None
-      user.failed_pin_attempts = 0
+      user.pin_failed_attempts = 0
 
     if not user.verify_pin(pin):
       user.pin_failed_attempts += 1
@@ -54,7 +54,7 @@ class LoginView(APIView):
     user.pin_locked_until = None
     user.save(update_fields=['pin_failed_attempts', 'pin_locked_until'])
 
-    token, created = Token.objects.get_or_create(user=user)
+    token, _ = Token.objects.get_or_create(user=user)
     return Response({
         "message": "Connexion réussie.",
         "token": token.key,
@@ -91,6 +91,7 @@ class ProfilView(APIView):
         "is_staff": user.is_staff,
       }, status=status.HTTP_200_OK)
 
+
 class SetPinView(APIView):
   authentication_classes = [TokenAuthentication]
   permission_classes = [IsAuthenticated]
@@ -106,8 +107,7 @@ class SetPinView(APIView):
       user.save(update_fields=[
         'pin_hash',
         'pin_failed_attempts',
-        'pin_locked_until'
+        'pin_locked_until',
       ])
 
     return Response({"message": "PIN mis à jour avec succès."}, status=status.HTTP_200_OK)
-

@@ -33,6 +33,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', api_home, name='api_home'),
     path('api/auth/', include('accounts.urls')),
+    path('api/rabbits/', include('rabbits.urls'))
 ]
 
 if settings.DEBUG:

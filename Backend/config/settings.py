@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     'rabbits.apps.RabbitsConfig',
     'cages.apps.CagesConfig',
     'breeding.apps.BreedingConfig',
+    'feeding.apps.FeedingConfig',
 ]
 #Utilisateurs personalisés
 AUTH_USER_MODEL = 'accounts.User'  # Utilisation du modèle User personnalisé défini dans

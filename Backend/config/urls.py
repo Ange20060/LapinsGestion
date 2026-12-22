@@ -24,6 +24,9 @@ urlpatterns = [
     path("api/rabbits/", include("rabbits.urls")),
 
     path("api/cages/", include("cages.urls")),
+
+
+    path("api/feeding/", include("feeding.urls")),
 ]
 
 if settings.DEBUG:

@@ -103,7 +103,7 @@ class Rabbit(models.Model):
 
       if not self.rabbit_code:
         generated_code = f"LAP-{self.pk:04d}"
-        Rabbit.objects.filter(pk=self.pk).update(rabbit_code=generated_code)
+        Rabbit.objects.filter(pk=self.pk, rabbit_code__isnull=True).update(rabbit_code=generated_code)
         self.rabbit_code = generated_code
 
       if previous_status != self.status:

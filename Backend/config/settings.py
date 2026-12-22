@@ -50,6 +50,8 @@ INSTALLED_APPS = [
     'corsheaders',  # Gestion des en-têtes CORS pour les requêtes cross-origin
     'rest_framework.authtoken',  # Gestion des tokens d'authentification pour les API
     'rabbits.apps.RabbitsConfig',
+    'cages.apps.CagesConfig',
+    'breeding.apps.BreedingConfig',
 ]
 #Utilisateurs personalisés
 AUTH_USER_MODEL = 'accounts.User'  # Utilisation du modèle User personnalisé défini dans
@@ -89,7 +91,8 @@ WSGI_APPLICATION = 'config.wsgi.application'
 ASGI_APPLICATION = 'config.asgi.application'
 
 #Base de données
-DB_ENGINE = os.getenv('DB_ENGINE', 'django.db.backends.postgresql').lower()
+DB_ENGINE = os.getenv('DB_ENGINE', 'postgresql').lower()
+#DB_ENGINE = os.getenv('DB_ENGINE', 'django.db.backends.postgresql').lower()
 if DB_ENGINE == 'postgresql':
     DATABASES = {
         'default': {

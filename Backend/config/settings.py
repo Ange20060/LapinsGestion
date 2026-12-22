@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     #'django_filters',  # Filtrage avancé pour les API
     'health.apps.HealthConfig',
     'finance.apps.FinanceConfig',
+    'dashboard.apps.DashboardConfig',
 
 ]
 #Utilisateurs personalisés

@@ -57,6 +57,8 @@ INSTALLED_APPS = [
     'health.apps.HealthConfig',
     'finance.apps.FinanceConfig',
     'dashboard.apps.DashboardConfig',
+    'drf_spectacular',
+
 
 ]
 #Utilisateurs personalisés
@@ -166,6 +168,7 @@ REST_FRAMEWORK = {
     'DEFAULT_PAGINATION_CLASS':(
         "rest_framework.pagination.PageNumberPagination"
     ),
+    'DEFAULT_SCHEMA_CLASS':"drf_spectacular.openapi.AutoSchema",
     'PAGE_SIZE':20,
 }
 
@@ -182,3 +185,14 @@ SESSION_COOKIE_SECURE = not DEBUG  # Utiliser des cookies sécurisés en product
 
 #Identifiants
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'  # Type de champ par défaut pour les clés primaires
+
+SPECTACULAR_SETTINGS = {
+    "TITLE":"LapinGestion API",
+    "DESCRIPTION":(
+        "API de gestion personnelle d'un élevage de lapins."
+        "Gestion du cheptel, reproduction, cages, alimentation"
+        "santé, finance et tableau de bord "
+    ),
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA":False
+}

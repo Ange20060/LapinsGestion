@@ -1,57 +1,117 @@
-from datetime import timedelta
+from django.contrib.auth import get_user_model
+from rest_framework.test import APITestCase
+from rest_framework.authtoken.models import Token
+from rest_framework import status
 
-from django.test import TestCase
-from django.utils import timezone
-from rest_framework.test import APIClient
-
-from .models import User
+User = get_user_model()
 
 
-class PinAuthenticationTests(TestCase):
-  def setUp(self):
-    self.user = User.objects.create_user(
-      username="pinuser",
-      password="TestPassword123!",
-    )
-    self.user.set_pin("123456")
-    self.user.save()
-    self.client = APIClient()
+class AccountTests(APITestCase):
 
-  def test_expired_lock_resets_failed_attempts(self):
-    self.user.pin_failed_attempts = 5
-    self.user.pin_locked_until = timezone.now() - timedelta(minutes=1)
-    self.user.save(update_fields=["pin_failed_attempts", "pin_locked_until"])
+    def setUp(self):
+        self.pin = "123456"
 
-    response = self.client.post(
-      "/api/auth/login/",
-      {"username": self.user.username, "pin": "000000"},
-      format="json",
-    )
+    def create_account(self):
+        user = User.objects.create_user(
+            username="admin",
+            password=None,
+            is_staff=True,
+            is_superuser=True
+        )
+        user.set_pin(self.pin)
+        return user
 
-    self.user.refresh_from_db()
-    self.assertEqual(response.status_code, 401)
-    self.assertEqual(self.user.pin_failed_attempts, 1)
+    def test_setup_account(self):
+        response = self.client.post(
+            "/api/auth/setup/",
+            {
+                "pin": self.pin,
+                "pin_confirmation": self.pin
+            },
+            format="json"
+        )
 
-  def test_set_pin_uses_matching_confirmation(self):
-    self.client.force_authenticate(user=self.user)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertTrue(User.objects.filter(username="admin").exists())
 
-    response = self.client.post(
-      "/api/auth/set-pin/",
-      {"pin": "654321", "confirmation": "654321"},
-      format="json",
-    )
+    def test_setup_cannot_be_repeated(self):
+        self.create_account()
 
-    self.user.refresh_from_db()
-    self.assertEqual(response.status_code, 200)
-    self.assertTrue(self.user.verify_pin("654321"))
+        response = self.client.post(
+            "/api/auth/setup/",
+            {
+                "pin": self.pin,
+                "pin_confirmation": self.pin
+            },
+            format="json"
+        )
 
-  def test_login_with_correct_pin_returns_token(self):
-    response = self.client.post(
-      "/api/auth/login/",
-      {"username": self.user.username, "pin": "123456"},
-      format="json",
-    )
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
-    self.assertEqual(response.status_code, 200)
-    self.assertEqual(response.data["user"]["username"], self.user.username)
-    self.assertTrue(response.data["token"])
+    def test_login_success(self):
+        self.create_account()
+
+        response = self.client.post(
+            "/api/auth/login/",
+            {"pin": self.pin},
+            format="json"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn("token", response.data)
+
+    def test_login_wrong_pin(self):
+        self.create_account()
+
+        response = self.client.post(
+            "/api/auth/login/",
+            {"pin": "654321"},
+            format="json"
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_401_UNAUTHORIZED
+        )
+
+    def test_pin_is_hashed(self):
+        user = self.create_account()
+
+        self.assertNotEqual(user.pin_hash, self.pin)
+        self.assertTrue(user.check_pin(self.pin))
+
+    def test_change_pin(self):
+        user = self.create_account()
+        token = Token.objects.create(user=user)
+
+        self.client.credentials(
+            HTTP_AUTHORIZATION=f"Token {token.key}"
+        )
+
+        response = self.client.post(
+            "/api/auth/change-pin/",
+            {
+                "current_pin": self.pin,
+                "new_pin": "987654",
+                "new_confirmation": "987654"
+            },
+            format="json"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        user.refresh_from_db()
+        self.assertTrue(user.check_pin("987654"))
+
+    def test_logout(self):
+        user = self.create_account()
+        token = Token.objects.create(user=user)
+
+        self.client.credentials(
+            HTTP_AUTHORIZATION=f"Token {token.key}"
+        )
+
+        response = self.client.post("/api/auth/logout/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertFalse(Token.objects.filter(user=user).exists())

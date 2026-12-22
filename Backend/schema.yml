@@ -1,0 +1,3412 @@
+openapi: 3.0.3
+info:
+  title: LapinGestion API
+  version: 1.0.0
+  description: 'API de gestion personnelle d''un élevage de lapins.Gestion du cheptel,
+    reproduction, cages, alimentationsanté, finance et tableau de bord '
+paths:
+  /api/auth/change-pin/:
+    post:
+      operationId: auth_change_pin_create
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/auth/login/:
+    post:
+      operationId: auth_login_create
+      tags:
+      - auth
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/auth/logout/:
+    post:
+      operationId: auth_logout_create
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/auth/setup/:
+    post:
+      operationId: auth_setup_create
+      tags:
+      - auth
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/cages/assignments/:
+    get:
+      operationId: cages_assignments_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      tags:
+      - cages
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRabbitCageAssignmentList'
+          description: ''
+    post:
+      operationId: cages_assignments_create
+      tags:
+      - cages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RabbitCageAssignment'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RabbitCageAssignment'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RabbitCageAssignment'
+        required: true
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RabbitCageAssignment'
+          description: ''
+  /api/cages/assignments/{id}/:
+    get:
+      operationId: cages_assignments_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Affectation
+          de lapin.
+        required: true
+      tags:
+      - cages
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RabbitCageAssignment'
+          description: ''
+  /api/cages/assignments/{id}/transfer/:
+    post:
+      operationId: cages_assignments_transfer_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Affectation
+          de lapin.
+        required: true
+      tags:
+      - cages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RabbitCageAssignment'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RabbitCageAssignment'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RabbitCageAssignment'
+        required: true
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RabbitCageAssignment'
+          description: ''
+  /api/cages/buildings/:
+    get:
+      operationId: cages_buildings_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      tags:
+      - cages
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedBuildingList'
+          description: ''
+    post:
+      operationId: cages_buildings_create
+      tags:
+      - cages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Building'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Building'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Building'
+        required: true
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Building'
+          description: ''
+  /api/cages/buildings/{id}/:
+    get:
+      operationId: cages_buildings_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Bâtiment.
+        required: true
+      tags:
+      - cages
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Building'
+          description: ''
+    put:
+      operationId: cages_buildings_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Bâtiment.
+        required: true
+      tags:
+      - cages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Building'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Building'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Building'
+        required: true
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Building'
+          description: ''
+    patch:
+      operationId: cages_buildings_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Bâtiment.
+        required: true
+      tags:
+      - cages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedBuilding'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedBuilding'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedBuilding'
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Building'
+          description: ''
+    delete:
+      operationId: cages_buildings_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Bâtiment.
+        required: true
+      tags:
+      - cages
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/cages/cages/:
+    get:
+      operationId: cages_cages_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      tags:
+      - cages
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCageList'
+          description: ''
+    post:
+      operationId: cages_cages_create
+      tags:
+      - cages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cage'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Cage'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Cage'
+        required: true
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cage'
+          description: ''
+  /api/cages/cages/{id}/:
+    get:
+      operationId: cages_cages_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Cage.
+        required: true
+      tags:
+      - cages
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cage'
+          description: ''
+    put:
+      operationId: cages_cages_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Cage.
+        required: true
+      tags:
+      - cages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cage'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Cage'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Cage'
+        required: true
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cage'
+          description: ''
+    patch:
+      operationId: cages_cages_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Cage.
+        required: true
+      tags:
+      - cages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCage'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCage'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCage'
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cage'
+          description: ''
+    delete:
+      operationId: cages_cages_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Cage.
+        required: true
+      tags:
+      - cages
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/cages/cages/{id}/compartments/:
+    get:
+      operationId: cages_cages_compartments_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Cage.
+        required: true
+      tags:
+      - cages
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cage'
+          description: ''
+  /api/cages/cleanings/:
+    get:
+      operationId: cages_cleanings_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      tags:
+      - cages
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCageCleaningList'
+          description: ''
+    post:
+      operationId: cages_cleanings_create
+      tags:
+      - cages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CageCleaning'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CageCleaning'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CageCleaning'
+        required: true
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CageCleaning'
+          description: ''
+  /api/cages/cleanings/{id}/:
+    get:
+      operationId: cages_cleanings_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Intervention
+          de nettoyage et de désinfection.
+        required: true
+      tags:
+      - cages
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CageCleaning'
+          description: ''
+  /api/cages/compartments/:
+    get:
+      operationId: cages_compartments_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      tags:
+      - cages
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCompartmentList'
+          description: ''
+    post:
+      operationId: cages_compartments_create
+      tags:
+      - cages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Compartment'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Compartment'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Compartment'
+        required: true
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Compartment'
+          description: ''
+  /api/cages/compartments/{id}/:
+    get:
+      operationId: cages_compartments_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Compartiment.
+        required: true
+      tags:
+      - cages
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Compartment'
+          description: ''
+    put:
+      operationId: cages_compartments_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Compartiment.
+        required: true
+      tags:
+      - cages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Compartment'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Compartment'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Compartment'
+        required: true
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Compartment'
+          description: ''
+    patch:
+      operationId: cages_compartments_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Compartiment.
+        required: true
+      tags:
+      - cages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCompartment'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCompartment'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCompartment'
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Compartment'
+          description: ''
+    delete:
+      operationId: cages_compartments_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Compartiment.
+        required: true
+      tags:
+      - cages
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/dashboard/overview/:
+    get:
+      operationId: dashboard_overview_retrieve
+      tags:
+      - dashboard
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/feeding/consumptions/:
+    post:
+      operationId: feeding_consumptions_create
+      tags:
+      - feeding
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeedConsumption'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FeedConsumption'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FeedConsumption'
+        required: true
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedConsumption'
+          description: ''
+  /api/feeding/movements/:
+    get:
+      operationId: feeding_movements_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      tags:
+      - feeding
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFeedMovementList'
+          description: ''
+  /api/feeding/movements/{id}/:
+    get:
+      operationId: feeding_movements_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Mouvement
+          alimentaire.
+        required: true
+      tags:
+      - feeding
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedMovement'
+          description: ''
+  /api/feeding/purchases/:
+    post:
+      operationId: feeding_purchases_create
+      tags:
+      - feeding
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeedPurchase'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FeedPurchase'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FeedPurchase'
+        required: true
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedPurchase'
+          description: ''
+  /api/feeding/types/:
+    get:
+      operationId: feeding_types_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      tags:
+      - feeding
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFeedTypeList'
+          description: ''
+    post:
+      operationId: feeding_types_create
+      tags:
+      - feeding
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeedType'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FeedType'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FeedType'
+        required: true
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedType'
+          description: ''
+  /api/feeding/types/{id}/:
+    get:
+      operationId: feeding_types_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Type d'aliment.
+        required: true
+      tags:
+      - feeding
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedType'
+          description: ''
+    put:
+      operationId: feeding_types_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Type d'aliment.
+        required: true
+      tags:
+      - feeding
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeedType'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FeedType'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FeedType'
+        required: true
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedType'
+          description: ''
+    patch:
+      operationId: feeding_types_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Type d'aliment.
+        required: true
+      tags:
+      - feeding
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedFeedType'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedFeedType'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedFeedType'
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedType'
+          description: ''
+    delete:
+      operationId: feeding_types_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Type d'aliment.
+        required: true
+      tags:
+      - feeding
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/finance/categories/:
+    get:
+      operationId: finance_categories_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFinancialCategoryList'
+          description: ''
+    post:
+      operationId: finance_categories_create
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinancialCategory'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FinancialCategory'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FinancialCategory'
+        required: true
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinancialCategory'
+          description: ''
+  /api/finance/categories/{id}/:
+    get:
+      operationId: finance_categories_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Catégorie
+          financière.
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinancialCategory'
+          description: ''
+    put:
+      operationId: finance_categories_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Catégorie
+          financière.
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinancialCategory'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FinancialCategory'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FinancialCategory'
+        required: true
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinancialCategory'
+          description: ''
+    patch:
+      operationId: finance_categories_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Catégorie
+          financière.
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedFinancialCategory'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedFinancialCategory'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedFinancialCategory'
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinancialCategory'
+          description: ''
+    delete:
+      operationId: finance_categories_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Catégorie
+          financière.
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/finance/summary/:
+    get:
+      operationId: finance_summary_retrieve
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/finance/summary/monthly/:
+    get:
+      operationId: finance_summary_monthly_retrieve
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/finance/transactions/:
+    get:
+      operationId: finance_transactions_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFinancialTransactionList'
+          description: ''
+    post:
+      operationId: finance_transactions_create
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinancialTransaction'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FinancialTransaction'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FinancialTransaction'
+        required: true
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinancialTransaction'
+          description: ''
+  /api/finance/transactions/{id}/:
+    get:
+      operationId: finance_transactions_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Opération
+          financière.
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinancialTransaction'
+          description: ''
+    put:
+      operationId: finance_transactions_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Opération
+          financière.
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinancialTransaction'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FinancialTransaction'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FinancialTransaction'
+        required: true
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinancialTransaction'
+          description: ''
+    patch:
+      operationId: finance_transactions_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Opération
+          financière.
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedFinancialTransaction'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedFinancialTransaction'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedFinancialTransaction'
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinancialTransaction'
+          description: ''
+    delete:
+      operationId: finance_transactions_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Opération
+          financière.
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/health/records/:
+    get:
+      operationId: health_records_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      tags:
+      - health
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedHealthRecordList'
+          description: ''
+    post:
+      operationId: health_records_create
+      tags:
+      - health
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HealthRecord'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HealthRecord'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HealthRecord'
+        required: true
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthRecord'
+          description: ''
+  /api/health/records/{id}/:
+    get:
+      operationId: health_records_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Dossier sanitaire.
+        required: true
+      tags:
+      - health
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthRecord'
+          description: ''
+    put:
+      operationId: health_records_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Dossier sanitaire.
+        required: true
+      tags:
+      - health
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HealthRecord'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HealthRecord'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HealthRecord'
+        required: true
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthRecord'
+          description: ''
+    patch:
+      operationId: health_records_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Dossier sanitaire.
+        required: true
+      tags:
+      - health
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedHealthRecord'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedHealthRecord'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedHealthRecord'
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthRecord'
+          description: ''
+    delete:
+      operationId: health_records_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Dossier sanitaire.
+        required: true
+      tags:
+      - health
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/health/records/{id}/cancel/:
+    post:
+      operationId: health_records_cancel_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Dossier sanitaire.
+        required: true
+      tags:
+      - health
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HealthRecord'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HealthRecord'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HealthRecord'
+        required: true
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthRecord'
+          description: ''
+  /api/health/records/{id}/complete/:
+    post:
+      operationId: health_records_complete_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Dossier sanitaire.
+        required: true
+      tags:
+      - health
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HealthRecord'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HealthRecord'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HealthRecord'
+        required: true
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthRecord'
+          description: ''
+  /api/rabbits/:
+    get:
+      operationId: rabbits_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      tags:
+      - rabbits
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRabbitListList'
+          description: ''
+    post:
+      operationId: rabbits_create
+      tags:
+      - rabbits
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RabbitWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RabbitWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RabbitWrite'
+      security:
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RabbitWrite'
+          description: ''
+  /api/rabbits/{id}/:
+    get:
+      operationId: rabbits_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Lapin.
+        required: true
+      tags:
+      - rabbits
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RabbitDetail'
+          description: ''
+    put:
+      operationId: rabbits_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Lapin.
+        required: true
+      tags:
+      - rabbits
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RabbitWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RabbitWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RabbitWrite'
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RabbitWrite'
+          description: ''
+    patch:
+      operationId: rabbits_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Lapin.
+        required: true
+      tags:
+      - rabbits
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRabbitWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedRabbitWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedRabbitWrite'
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RabbitWrite'
+          description: ''
+    delete:
+      operationId: rabbits_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Lapin.
+        required: true
+      tags:
+      - rabbits
+      security:
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/rabbits/{id}/history/:
+    get:
+      operationId: rabbits_history_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Lapin.
+        required: true
+      tags:
+      - rabbits
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RabbitWrite'
+          description: ''
+  /api/rabbits/{id}/photos/:
+    get:
+      operationId: rabbits_photos_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Lapin.
+        required: true
+      tags:
+      - rabbits
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RabbitWrite'
+          description: ''
+    post:
+      operationId: rabbits_photos_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Lapin.
+        required: true
+      tags:
+      - rabbits
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RabbitWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RabbitWrite'
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RabbitWrite'
+          description: ''
+  /api/rabbits/{id}/weights/:
+    get:
+      operationId: rabbits_weights_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Lapin.
+        required: true
+      tags:
+      - rabbits
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RabbitWrite'
+          description: ''
+    post:
+      operationId: rabbits_weights_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Un(une) valeur entière unique identifiant ce(cette) Lapin.
+        required: true
+      tags:
+      - rabbits
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RabbitWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RabbitWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RabbitWrite'
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RabbitWrite'
+          description: ''
+components:
+  schemas:
+    BlankEnum:
+      enum:
+      - ''
+    Building:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+          nullable: true
+        name:
+          type: string
+          maxLength: 100
+        location:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+        is_active:
+          type: boolean
+        cage_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - cage_count
+      - code
+      - created_at
+      - id
+      - name
+      - updated_at
+    Cage:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+          nullable: true
+        building:
+          type: integer
+        building_name:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        status:
+          $ref: '#/components/schemas/CageStatusEnum'
+        description:
+          type: string
+        compartment_count:
+          type: integer
+          readOnly: true
+        occupied_compartment:
+          type: integer
+          readOnly: true
+        total_capacity:
+          type: integer
+          readOnly: true
+        current_occupancy:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - building
+      - building_name
+      - code
+      - compartment_count
+      - created_at
+      - current_occupancy
+      - id
+      - name
+      - occupied_compartment
+      - total_capacity
+      - updated_at
+    CageCleaning:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        cage:
+          type: integer
+        performed_at:
+          type: string
+          format: date-time
+          readOnly: true
+        performed_by:
+          type: integer
+          readOnly: true
+          nullable: true
+        compartment_code:
+          type: string
+          readOnly: true
+          default: '0'
+        cage_code:
+          type: string
+          readOnly: true
+        performed_by_username:
+          type: string
+          readOnly: true
+          default: none
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        compartment:
+          type: integer
+      required:
+      - cage
+      - cage_code
+      - compartment
+      - compartment_code
+      - created_at
+      - id
+      - performed_at
+      - performed_by
+      - performed_by_username
+    CageStatusEnum:
+      enum:
+      - actives
+      - maintenance
+      - unusable
+      type: string
+      description: |-
+        * `actives` - En service
+        * `maintenance` - En travaux
+        * `unusable` - Inutilisable
+    Compartment:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+          nullable: true
+        cage:
+          type: integer
+        cage_name:
+          type: string
+          readOnly: true
+        cage_code:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        capacity:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        status:
+          $ref: '#/components/schemas/CompartmentStatusEnum'
+        occupied_count:
+          type: integer
+          readOnly: true
+        available_places:
+          type: integer
+          readOnly: true
+        effective_status:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - available_places
+      - cage
+      - cage_code
+      - cage_name
+      - code
+      - created_at
+      - effective_status
+      - id
+      - name
+      - occupied_count
+    CompartmentStatusEnum:
+      enum:
+      - available
+      - maintenance
+      - unusable
+      type: string
+      description: |-
+        * `available` - Disponible
+        * `maintenance` - En travaux
+        * `unusable` - Inutiisable
+    EventTypeEnum:
+      enum:
+      - vaccination
+      - treatment
+      - consultation
+      - deworming
+      - illness
+      - injury
+      - other
+      type: string
+      description: |-
+        * `vaccination` - Vaccination
+        * `treatment` - Traitement
+        * `consultation` - Consultation vétérinaire
+        * `deworming` - Vermifugation
+        * `illness` - Maladie
+        * `injury` - Blessure
+        * `other` - Autre
+    FeedConsumption:
+      type: object
+      properties:
+        feed_type:
+          type: integer
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+        movement_date:
+          type: string
+          format: date
+        notes:
+          type: string
+      required:
+      - feed_type
+      - movement_date
+      - quantity
+    FeedMovement:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        feed_type:
+          type: integer
+        feed_name:
+          type: string
+          readOnly: true
+        movement_type:
+          $ref: '#/components/schemas/MovementTypeEnum'
+        movement_label:
+          type: string
+          readOnly: true
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+        unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        total_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        movement_date:
+          type: string
+          format: date
+        supplier:
+          type: string
+          maxLength: 150
+        notes:
+          type: string
+        recorded_by:
+          type: integer
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - feed_name
+      - feed_type
+      - id
+      - movement_date
+      - movement_label
+      - movement_type
+      - quantity
+      - total_cost
+      - unit_cost
+    FeedPurchase:
+      type: object
+      properties:
+        feed_type:
+          type: integer
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+        unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        movement_date:
+          type: string
+          format: date
+        supplier:
+          type: string
+          maxLength: 150
+        notes:
+          type: string
+      required:
+      - feed_type
+      - movement_date
+      - quantity
+      - unit_cost
+    FeedType:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Nom de l'aliment
+          maxLength: 120
+        description:
+          type: string
+        current_stock:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+          readOnly: true
+          title: Stock actuel (kg)
+        average_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          title: Coût moyen pondéré (FCFA/kg)
+        stock_value:
+          type: string
+          readOnly: true
+        minimum_stock:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+          title: Seuil d'alerte (kg)
+        is_low_stock:
+          type: string
+          readOnly: true
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - average_cost
+      - created_at
+      - current_stock
+      - id
+      - is_low_stock
+      - name
+      - stock_value
+      - updated_at
+    FinancialCategory:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        transaction_type:
+          $ref: '#/components/schemas/TransactionTypeEnum'
+        transaction_type_label:
+          type: string
+          readOnly: true
+        description:
+          type: string
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - name
+      - transaction_type
+      - transaction_type_label
+    FinancialTransaction:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        category:
+          type: integer
+        category_name:
+          type: string
+          readOnly: true
+        transaction_type:
+          $ref: '#/components/schemas/TransactionTypeEnum'
+        transaction_type_label:
+          type: string
+          readOnly: true
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        transaction_date:
+          type: string
+          format: date
+        description:
+          type: string
+          maxLength: 255
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        payment_method_label:
+          type: string
+          readOnly: true
+        rabbit:
+          type: integer
+          nullable: true
+        rabbit_code:
+          type: string
+          readOnly: true
+        reference:
+          type: string
+          maxLength: 100
+        notes:
+          type: string
+        recorded_by:
+          type: integer
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - category
+      - category_name
+      - created_at
+      - description
+      - id
+      - payment_method_label
+      - rabbit_code
+      - recorded_by
+      - transaction_type
+      - transaction_type_label
+      - updated_at
+    HealthRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        rabbit:
+          type: integer
+          title: Lapin
+        rabbit_code:
+          type: string
+          readOnly: true
+        rabbit_name:
+          type: string
+          readOnly: true
+        event_type:
+          allOf:
+          - $ref: '#/components/schemas/EventTypeEnum'
+          title: Type d'intervention
+        event_type_label:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          title: Titre
+          maxLength: 150
+        event_date:
+          type: string
+          format: date
+          title: Date de l'intervention
+        next_date:
+          type: string
+          format: date
+          nullable: true
+          title: Prochaine intervention
+        status:
+          $ref: '#/components/schemas/HealthRecordStatusEnum'
+        status_label:
+          type: string
+          readOnly: true
+        symptoms:
+          type: string
+          title: Symptômes
+        diagnosis:
+          type: string
+          title: Diagnostic
+        treatment:
+          type: string
+          title: Traitement prescrit
+        medication:
+          type: string
+          title: Médicament
+          maxLength: 150
+        dosage:
+          type: string
+          maxLength: 100
+        veterinarian:
+          type: string
+          title: Vétérinaire
+          maxLength: 150
+        cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Coût (FCFA)
+        notes:
+          type: string
+        recorded_by:
+          type: integer
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - event_type
+      - event_type_label
+      - id
+      - rabbit
+      - rabbit_code
+      - rabbit_name
+      - recorded_by
+      - status_label
+      - title
+      - updated_at
+    HealthRecordStatusEnum:
+      enum:
+      - planned
+      - completed
+      - cancelled
+      type: string
+      description: |-
+        * `planned` - Planifié
+        * `completed` - Terminé
+        * `cancelled` - Annulé
+    MovementTypeEnum:
+      enum:
+      - purchase
+      - consumption
+      type: string
+      description: |-
+        * `purchase` - Achat
+        * `consumption` - Consommation
+    OriginEnum:
+      enum:
+      - purchased
+      - born
+      - other
+      type: string
+      description: |-
+        * `purchased` - Acheté
+        * `born` - Né dans la ferme
+        * `other` - Autre
+    PaginatedBuildingList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Building'
+    PaginatedCageCleaningList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CageCleaning'
+    PaginatedCageList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Cage'
+    PaginatedCompartmentList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Compartment'
+    PaginatedFeedMovementList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/FeedMovement'
+    PaginatedFeedTypeList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/FeedType'
+    PaginatedFinancialCategoryList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/FinancialCategory'
+    PaginatedFinancialTransactionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/FinancialTransaction'
+    PaginatedHealthRecordList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/HealthRecord'
+    PaginatedRabbitCageAssignmentList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RabbitCageAssignment'
+    PaginatedRabbitListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RabbitList'
+    PatchedBuilding:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+          nullable: true
+        name:
+          type: string
+          maxLength: 100
+        location:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+        is_active:
+          type: boolean
+        cage_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedCage:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+          nullable: true
+        building:
+          type: integer
+        building_name:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        status:
+          $ref: '#/components/schemas/CageStatusEnum'
+        description:
+          type: string
+        compartment_count:
+          type: integer
+          readOnly: true
+        occupied_compartment:
+          type: integer
+          readOnly: true
+        total_capacity:
+          type: integer
+          readOnly: true
+        current_occupancy:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedCompartment:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+          nullable: true
+        cage:
+          type: integer
+        cage_name:
+          type: string
+          readOnly: true
+        cage_code:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        capacity:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        status:
+          $ref: '#/components/schemas/CompartmentStatusEnum'
+        occupied_count:
+          type: integer
+          readOnly: true
+        available_places:
+          type: integer
+          readOnly: true
+        effective_status:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedFeedType:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Nom de l'aliment
+          maxLength: 120
+        description:
+          type: string
+        current_stock:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+          readOnly: true
+          title: Stock actuel (kg)
+        average_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          title: Coût moyen pondéré (FCFA/kg)
+        stock_value:
+          type: string
+          readOnly: true
+        minimum_stock:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+          title: Seuil d'alerte (kg)
+        is_low_stock:
+          type: string
+          readOnly: true
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedFinancialCategory:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        transaction_type:
+          $ref: '#/components/schemas/TransactionTypeEnum'
+        transaction_type_label:
+          type: string
+          readOnly: true
+        description:
+          type: string
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedFinancialTransaction:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        category:
+          type: integer
+        category_name:
+          type: string
+          readOnly: true
+        transaction_type:
+          $ref: '#/components/schemas/TransactionTypeEnum'
+        transaction_type_label:
+          type: string
+          readOnly: true
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        transaction_date:
+          type: string
+          format: date
+        description:
+          type: string
+          maxLength: 255
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        payment_method_label:
+          type: string
+          readOnly: true
+        rabbit:
+          type: integer
+          nullable: true
+        rabbit_code:
+          type: string
+          readOnly: true
+        reference:
+          type: string
+          maxLength: 100
+        notes:
+          type: string
+        recorded_by:
+          type: integer
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedHealthRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        rabbit:
+          type: integer
+          title: Lapin
+        rabbit_code:
+          type: string
+          readOnly: true
+        rabbit_name:
+          type: string
+          readOnly: true
+        event_type:
+          allOf:
+          - $ref: '#/components/schemas/EventTypeEnum'
+          title: Type d'intervention
+        event_type_label:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          title: Titre
+          maxLength: 150
+        event_date:
+          type: string
+          format: date
+          title: Date de l'intervention
+        next_date:
+          type: string
+          format: date
+          nullable: true
+          title: Prochaine intervention
+        status:
+          $ref: '#/components/schemas/HealthRecordStatusEnum'
+        status_label:
+          type: string
+          readOnly: true
+        symptoms:
+          type: string
+          title: Symptômes
+        diagnosis:
+          type: string
+          title: Diagnostic
+        treatment:
+          type: string
+          title: Traitement prescrit
+        medication:
+          type: string
+          title: Médicament
+          maxLength: 150
+        dosage:
+          type: string
+          maxLength: 100
+        veterinarian:
+          type: string
+          title: Vétérinaire
+          maxLength: 150
+        cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Coût (FCFA)
+        notes:
+          type: string
+        recorded_by:
+          type: integer
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedRabbitWrite:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        rabbit_code:
+          type: string
+          readOnly: true
+          nullable: true
+        name:
+          type: string
+          maxLength: 100
+        sex:
+          oneOf:
+          - $ref: '#/components/schemas/SexEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        breed:
+          type: string
+          maxLength: 100
+        color:
+          type: string
+          maxLength: 100
+        birth_date:
+          type: string
+          format: date
+          nullable: true
+        origin:
+          $ref: '#/components/schemas/OriginEnum'
+        acquisition_date:
+          type: string
+          format: date
+          nullable: true
+        acquisition_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        status:
+          $ref: '#/components/schemas/StatusDa7Enum'
+        father:
+          type: integer
+          nullable: true
+        mother:
+          type: integer
+          nullable: true
+        note:
+          type: string
+        is_archived:
+          type: boolean
+          readOnly: true
+        archived_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PaymentMethodEnum:
+      enum:
+      - cash
+      - mobile_money
+      - bank
+      - other
+      type: string
+      description: |-
+        * `cash` - Espèces
+        * `mobile_money` - Mobile Money
+        * `bank` - Virement bancaire
+        * `other` - Autre
+    RabbitCageAssignment:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        rabbit:
+          type: integer
+        rabbit_code:
+          type: string
+          readOnly: true
+        compartment:
+          type: integer
+        cage_code:
+          type: string
+          readOnly: true
+        started_at:
+          type: string
+          format: date-time
+          readOnly: true
+        ended_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        is_current:
+          type: string
+          readOnly: true
+        reason:
+          type: string
+          maxLength: 100
+        notes:
+          type: string
+        assigned_by:
+          type: integer
+          readOnly: true
+          nullable: true
+      required:
+      - assigned_by
+      - cage_code
+      - compartment
+      - ended_at
+      - id
+      - is_current
+      - rabbit
+      - rabbit_code
+      - started_at
+    RabbitDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        rabbit_code:
+          type: string
+          readOnly: true
+          nullable: true
+        name:
+          type: string
+          maxLength: 100
+        sex:
+          oneOf:
+          - $ref: '#/components/schemas/SexEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        breed:
+          type: string
+          maxLength: 100
+        color:
+          type: string
+          maxLength: 100
+        birth_date:
+          type: string
+          format: date
+          nullable: true
+        origin:
+          $ref: '#/components/schemas/OriginEnum'
+        acquisition_date:
+          type: string
+          format: date
+          nullable: true
+        acquisition_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        status:
+          $ref: '#/components/schemas/StatusDa7Enum'
+        father:
+          type: integer
+          nullable: true
+        mother:
+          type: integer
+          nullable: true
+        note:
+          type: string
+        is_archived:
+          type: boolean
+          readOnly: true
+        archived_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        latest_weight_grams:
+          type: string
+          readOnly: true
+        photos:
+          type: array
+          items:
+            $ref: '#/components/schemas/RabbitPhoto'
+          readOnly: true
+        weights:
+          type: array
+          items:
+            $ref: '#/components/schemas/RabbitWeight'
+          readOnly: true
+        status_history:
+          type: array
+          items:
+            $ref: '#/components/schemas/RabbitStatusHistory'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - archived_at
+      - created_at
+      - id
+      - is_archived
+      - latest_weight_grams
+      - photos
+      - rabbit_code
+      - status_history
+      - updated_at
+      - weights
+    RabbitList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        rabbit_code:
+          type: string
+          readOnly: true
+          nullable: true
+        name:
+          type: string
+          readOnly: true
+        sex:
+          allOf:
+          - $ref: '#/components/schemas/SexEnum'
+          readOnly: true
+        breed:
+          type: string
+          readOnly: true
+        birth_date:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        origin:
+          allOf:
+          - $ref: '#/components/schemas/OriginEnum'
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusDa7Enum'
+          readOnly: true
+        is_archived:
+          type: boolean
+          readOnly: true
+        latest_weight_grams:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - birth_date
+      - breed
+      - created_at
+      - id
+      - is_archived
+      - latest_weight_grams
+      - name
+      - origin
+      - rabbit_code
+      - sex
+      - status
+    RabbitPhoto:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        image:
+          type: string
+          format: uri
+          pattern: (?:jpg|jpeg|png|webp)$
+        caption:
+          type: string
+          maxLength: 255
+        is_primary:
+          type: boolean
+        uploaded_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - id
+      - image
+      - uploaded_at
+    RabbitStatusHistory:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        previous_status:
+          type: string
+          readOnly: true
+        new_status:
+          type: string
+          readOnly: true
+        changed_at:
+          type: string
+          format: date-time
+          readOnly: true
+        changed_by:
+          type: integer
+          readOnly: true
+          nullable: true
+        changed_by_username:
+          type: string
+          readOnly: true
+        note:
+          type: string
+          readOnly: true
+      required:
+      - changed_at
+      - changed_by
+      - changed_by_username
+      - id
+      - new_status
+      - note
+      - previous_status
+    RabbitWeight:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        weight_grams:
+          type: integer
+          maximum: 2147483647
+          minimum: 1
+        measured_at:
+          type: string
+          format: date-time
+        notes:
+          type: string
+        recorded_by:
+          type: integer
+          readOnly: true
+          nullable: true
+        recorded_by_username:
+          type: string
+          readOnly: true
+      required:
+      - id
+      - recorded_by
+      - recorded_by_username
+      - weight_grams
+    RabbitWrite:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        rabbit_code:
+          type: string
+          readOnly: true
+          nullable: true
+        name:
+          type: string
+          maxLength: 100
+        sex:
+          oneOf:
+          - $ref: '#/components/schemas/SexEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        breed:
+          type: string
+          maxLength: 100
+        color:
+          type: string
+          maxLength: 100
+        birth_date:
+          type: string
+          format: date
+          nullable: true
+        origin:
+          $ref: '#/components/schemas/OriginEnum'
+        acquisition_date:
+          type: string
+          format: date
+          nullable: true
+        acquisition_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+        status:
+          $ref: '#/components/schemas/StatusDa7Enum'
+        father:
+          type: integer
+          nullable: true
+        mother:
+          type: integer
+          nullable: true
+        note:
+          type: string
+        is_archived:
+          type: boolean
+          readOnly: true
+        archived_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - archived_at
+      - created_at
+      - id
+      - is_archived
+      - rabbit_code
+      - updated_at
+    SexEnum:
+      enum:
+      - male
+      - female
+      - unknown
+      type: string
+      description: |-
+        * `male` - Male
+        * `female` - Female
+        * `unknown` - Inconnu
+    StatusDa7Enum:
+      enum:
+      - active
+      - sold
+      - deceased
+      - missing
+      - culled
+      type: string
+      description: |-
+        * `active` - Actif
+        * `sold` - Vendu
+        * `deceased` - Décédé
+        * `missing` - Disparu
+        * `culled` - Réformé
+    TransactionTypeEnum:
+      enum:
+      - income
+      - expense
+      type: string
+      description: |-
+        * `income` - Recette
+        * `expense` - Dépense
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+    tokenAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: Token-based authentication with required prefix "Token"

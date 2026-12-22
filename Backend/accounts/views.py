@@ -12,12 +12,16 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework.authtoken.models import Token
 
 from .models import User
-from .seralizers import loginSerializer, SetPinSerializer
+from .serializers import loginSerializer, SetPinSerializer
+from django.contrib.auth import get_user_model
+from .serializers import loginSerializer, SetPinSerializer, ChangePinSerializer
+
+User = get_user_model()
 
 MAX_FAILED_ATTEMPTS = 5
 LOCK_DURATION_MINUTES = 15
 
-class LoginView(APIView):
+class SetupView(APIView):
   authentication_classes = []
   permission_classes = [AllowAny]
 
@@ -25,89 +29,94 @@ class LoginView(APIView):
     serializer = loginSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
 
-    username = serializer.validated_data['username']
-    pin = serializer.validated_data['pin']
+    with transaction.atomic():
+      if User.objects.select_for_update().exists():
+        return Response({"detail": "Une autre tentative de connexion est en cours. Veuillez réessayer."}, status=status.HTTP_403_FORBIDDEN)
 
-    user = User.objects.filter(username=username).first()
-
-    #Message d'erreur générique pour éviter de révéler si l'utilisateur existe ou non
-
-    invalid_response = Response({"detail": "identifaint incorrects ou compte temporairement bloqué."}, status=status.HTTP_401_UNAUTHORIZED)
-
-    if user is None or not user.is_active:
-      return invalid_response
-    if user.pin_locked_until and user.pin_locked_until > timezone.now():
-      return invalid_response
-    if user.pin_locked_until and user.pin_locked_until <= timezone.now():
-      user.pin_locked_until = None
-      user.pin_failed_attempts = 0
-
-    if not user.verify_pin(pin):
-      user.pin_failed_attempts += 1
-      if user.pin_failed_attempts >= MAX_FAILED_ATTEMPTS:
-        user.pin_locked_until = (timezone.now() + timedelta(minutes=LOCK_DURATION_MINUTES))
-      user.save(update_fields=['pin_failed_attempts', 'pin_locked_until'])
-      return invalid_response
-
-     #Connexion reussie
-    user.pin_failed_attempts = 0
-    user.pin_locked_until = None
-    user.save(update_fields=['pin_failed_attempts', 'pin_locked_until'])
-
-    token, _ = Token.objects.get_or_create(user=user)
+      user = User.objects.create_user(
+        username="admin",
+        password=None,
+        is_staff=True,
+        is_superuser=True,
+        is_active=True,
+      )
+      user.set_pin(serializer.validated_data['pin'])
+      token = Token.objects.create(user=user)
     return Response({
-        "message": "Connexion réussie.",
-        "token": token.key,
-        "user": {
-          "id": user.id,
-          "username": user.username,
-          "email": user.email,
-          "first_name": user.first_name,
-          "last_name": user.last_name,
-        }
-        }, status=status.HTTP_200_OK)
+        "detail": "Compte administrateur créé avec succès.",
+        "token": token.key,}, status=status.HTTP_201_CREATED)
+
+class LoginView(APIView):
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def post(self, request):
+        serializer = loginSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        #username = serializer.validated_data['username']
+        pin = serializer.validated_data['pin']
+        with transaction.atomic():
+          user = User.objects.select_for_update().filter(username="admin").first()
+
+          if not user or not user.pin_hash:
+            return Response({"detail": "Compte non initialisé."}, status=status.HTTP_404_NOT_FOUND)
+
+          if user.is_pin_locked():
+            remaining = int((user.pin_locked_until - timezone.now()).total_seconds())
+            return Response({"detail": f"Compte temporairement bloqué. Veuillez réessayer dans {remaining} secondes."}, status=status.HTTP_429_TOO_MANY_REQUESTS)
+
+          if not user.check_pin(pin):
+            user.pin_failed_attempts += 1
+
+            if user.pin_failed_attempts >= MAX_FAILED_ATTEMPTS:
+              user.pin_locked_until = (timezone.now() + timedelta(minutes=LOCK_DURATION_MINUTES))
+            user.pin_failed_attempts = 0
+            user.save(update_fields=['pin_failed_attempts', 'pin_locked_until'])
+            return Response({"detail": "Identifiants incorrects."}, status=status.HTTP_401_UNAUTHORIZED)
+          user.reset_pin_attempts()
+
+          token, created = Token.objects.get_or_create(user=user)
+
+        return Response({
+          "detail": "Connexion reusie.",
+          "token": token.key,
+          "user": {
+            "username": user.username,
+            "is_superuser": user.is_superuser
+          }
+        })
 
 class LogoutView(APIView):
-  authentication_classes = [TokenAuthentication]
   permission_classes = [IsAuthenticated]
 
   def post(self, request):
-    user = request.user
-    Token.objects.filter(user=user).delete()
-    return Response({"message": "Déconnexion réussie."}, status=status.HTTP_200_OK)
+    request.user.auth_token.delete()
+    return Response({"detail": "Déconnexion réussie."}, status=status.HTTP_200_OK)
 
-class ProfilView(APIView):
-  authentication_classes = [TokenAuthentication]
-  permission_classes = [IsAuthenticated]
-
-  def get(self, request):
-    user = request.user
-    return Response({
-        "id": user.id,
-        "username": user.username,
-        "email": user.email,
-        "first_name": user.first_name,
-        "last_name": user.last_name,
-        "is_staff": user.is_staff,
-      }, status=status.HTTP_200_OK)
-
-
-class SetPinView(APIView):
-  authentication_classes = [TokenAuthentication]
+class ChangePinView(APIView):
   permission_classes = [IsAuthenticated]
 
   def post(self, request):
-    serializer = SetPinSerializer(data=request.data)
+    
+    serializer = ChangePinSerializer(data = request.data)
     serializer.is_valid(raise_exception=True)
 
     user = request.user
+    data = serializer.validated_data
 
-    with transaction.atomic():
-      user.set_pin(serializer.validated_data['pin'])
-      user.save(update_fields=[
-        'pin_hash',
-        'pin_failed_attempts',
-        'pin_locked_until',
-      ])
+    if not user.check_pin(data["current_pin"]):
+      return Response({"detail":"PIN actuel incorrect."},status=status.HTTP_400_BAD_REQUEST)
 
-    return Response({"message": "PIN mis à jour avec succès."}, status=status.HTTP_200_OK)
+    user.set_pin(data["new_pin"])
+    #Revoquer les anciens jetons
+    Token.objects.filter(user=user).delete()
+
+    #Créer un nouveau jeton pour la session actuelle
+    token = Token.objects.create(user=user)
+
+    return Response({
+      "detail":"PIN modifié avec succès.",
+      "token": token.key
+    })

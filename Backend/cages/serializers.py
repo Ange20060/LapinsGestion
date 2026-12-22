@@ -11,14 +11,14 @@ class BuildingSerializer(serializers.ModelSerializer):
 class CageSerializer(serializers.ModelSerializer):
         building_name = serializers.CharField(source="building.name", read_only=True)
 
-        compartment_count = serializers.IntegerField(source="compartment_count", read_only=True)
-        occupied_compartment = serializers.IntegerField(source="occupied_compartment", read_only=True)
-        total_capacity = serializers.IntegerField(source="total_capacity", read_only=True)
-        current_occupancy = serializers.IntegerField(source="current_occupancy", read_only=True)
+        compartment_count = serializers.IntegerField(read_only=True)
+        occupied_compartment = serializers.IntegerField(read_only=True)
+        total_capacity = serializers.IntegerField(read_only=True)
+        current_occupancy = serializers.IntegerField(read_only=True)
 
         class Meta:
             model = Cage
-            fields = ["id","code","building","name","status","description","compartment_count","occupied_compartment","total_capacity","current_occupancy","created_at","updated_at"]
+            fields = ["id","code","building","building_name","name","status","description","compartment_count","occupied_compartment","total_capacity","current_occupancy","created_at","updated_at"]
             read_only_fields = ["id","code","created_at","updated_at"]
 
         def validate_status(self, value):
@@ -30,15 +30,19 @@ class CompartmentSerializer(serializers.ModelSerializer):
         cage_name = serializers.CharField(source="cage.name", read_only=True)
         cage_code = serializers.CharField(source="cage.code", read_only=True)
 
-        occupied_count = serializers.IntegerField(source="occupied_count", read_only=True)
-        available_capacity = serializers.IntegerField(source="available_capacity", read_only=True)
-        effective_status = serializers.IntegerField(source="effective_status", read_only=True)
+        occupied_count = serializers.IntegerField(read_only=True)
+        available_places = serializers.IntegerField(read_only=True)   # et non available_capacity
+        effective_status = serializers.CharField(read_only=True)
 
 
 
         class Meta:
             model = Compartment
-            fields = ["id","code","cage","name","capacity","status","description","cage_name","cage_code","created_at","updated_at"]
+            fields = [
+                        "id", "code", "cage", "cage_name", "cage_code", "name",
+                        "capacity", "status", "occupied_count", "available_places",
+                        "effective_status", "created_at",
+                    ]
             read_only_fields = ["id","code","occupied_count","available_capacity","effective_status","created_at","updated_at"]
 
         def validate_capacity(self, value):
@@ -66,32 +70,36 @@ class CompartmentSerializer(serializers.ModelSerializer):
             return attrs
 
 class RabbitCageAssignmentSerializer(serializers.ModelSerializer):
-        rabbit_code = serializers.CharField(source="rabbit.code", read_only=True)
-        cage_code = serializers.CharField(source="compartment.cage.code", read_only=True)
+    rabbit_code = serializers.CharField(source="rabbit.rabbit_code", read_only=True)
+    cage_code = serializers.CharField(source="compartment.cage.code", read_only=True)
 
-        class Meta:
-            model = RabbitCageAssignment
-            fields = ["id","rabbit","stated_at","ended_at","compartment","released_at","rabbit_code","cage_code","is_current","reason","note", "assigned_by"]
-            read_only_fields = ["id","stated_at","ended_at","assigned_by","is_current","rabbit_code","cage_code"]
+    class Meta:
+        model = RabbitCageAssignment
+        fields = [
+            "id", "rabbit", "rabbit_code", "compartment", "cage_code",
+            "started_at", "ended_at", "is_current",
+            "reason", "notes", "assigned_by",
+        ]
+        read_only_fields = ["id", "started_at", "ended_at", "assigned_by", "is_current"]
 
-        def create(self, validated_data):
-            from django.core.exceptions import ValidationError as DjangoValidationError
-            from rest_framework.exceptions import ValidationError
+    def create(self, validated_data):
+        from django.core.exceptions import ValidationError as DjangoValidationError
+        from rest_framework.exceptions import ValidationError
 
-            from .services import assign_rabbit
+        from .services import assign_rabbit
 
-            try:
-                return assign_rabbit(
-                    rabbit_id=validated_data["rabbit"].pk,
-                    compartment_id=validated_data["compartment"].pk,
-                    assigned_by=self.context["request"].user,
-                    reason=validated_data.get("reason", ""),
-                    notes=validated_data.get("notes", ""),
-                )
-            except DjangoValidationError as error:
-                if hasattr(error, "message_dict"):
-                    raise ValidationError(error.message_dict)
-                raise ValidationError(error.messages)
+        try:
+            return assign_rabbit(
+                rabbit_id=validated_data["rabbit"].pk,
+                compartment_id=validated_data["compartment"].pk,
+                assigned_by=self.context["request"].user,
+                reason=validated_data.get("reason", ""),
+                notes=validated_data.get("notes", ""),
+            )
+        except DjangoValidationError as error:
+            if hasattr(error, "message_dict"):
+                raise ValidationError(error.message_dict)
+            raise ValidationError(error.messages)
 class TransferSerializer(serializers.Serializer):
         destination_id = serializers.IntegerField(min_value=1)
         reason = serializers.CharField(max_length=255, required=False, allow_blank=True, default="Transfert")
@@ -100,7 +108,7 @@ class TransferSerializer(serializers.Serializer):
 class CageCleaningSerializer(serializers.ModelSerializer):
         cage_code = serializers.CharField(source="cage.code", read_only=True)
 
-        compartment_count = serializers.CharField(source="compartment.code", read_only=True, default=0)
+        compartment_code = serializers.CharField(source="compartment.code", read_only=True, default=0)
 
         performed_by_username = serializers.CharField(source="performed_by.username", read_only=True, default="none")
 

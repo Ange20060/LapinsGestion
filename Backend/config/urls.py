@@ -25,8 +25,11 @@ urlpatterns = [
 
     path("api/cages/", include("cages.urls")),
 
-
     path("api/feeding/", include("feeding.urls")),
+
+    path("api/health/", include("health.urls")),
+
+    path("api/finance/", include("finance.urls")),
 ]
 
 if settings.DEBUG:

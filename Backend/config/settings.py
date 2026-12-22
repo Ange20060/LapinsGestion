@@ -53,6 +53,10 @@ INSTALLED_APPS = [
     'cages.apps.CagesConfig',
     'breeding.apps.BreedingConfig',
     'feeding.apps.FeedingConfig',
+    #'django_filters',  # Filtrage avancé pour les API
+    'health.apps.HealthConfig',
+    'finance.apps.FinanceConfig',
+
 ]
 #Utilisateurs personalisés
 AUTH_USER_MODEL = 'accounts.User'  # Utilisation du modèle User personnalisé défini dans

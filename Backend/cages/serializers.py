@@ -25,6 +25,7 @@ class CageSerializer(serializers.ModelSerializer):
             if self.instance and value != Cage.Status.ACTIVE :
                 if self.instance.current_occupancy > 0:
                   raise serializers.ValidationError("Déplacé tous les lapins avant de rendre la cage indisponible.")
+            return value
 
 class CompartmentSerializer(serializers.ModelSerializer):
         cage_name = serializers.CharField(source="cage.name", read_only=True)
@@ -43,16 +44,16 @@ class CompartmentSerializer(serializers.ModelSerializer):
                         "capacity", "status", "occupied_count", "available_places",
                         "effective_status", "created_at",
                     ]
-            read_only_fields = ["id","code","occupied_count","available_capacity","effective_status","created_at","updated_at"]
+            read_only_fields = ["id", "code", "occupied_count", "available_places", "effective_status", "created_at"]
 
         def validate_capacity(self, value):
-            if not 1 <= value < 3:
+            if not 1 <= value <= 3:
                 raise serializers.ValidationError("La capacité doit être comprise entre 1 et 3.")
             return value
 
         def validate_status(self, value):
             instance = self.instance
-            if instance and instance.status == 1 and value == 0:
+            if instance and instance.occupied_count > 0 and value != Compartment.Status.AVAILABLE:
                 raise serializers.ValidationError("Impossible de changer le statut d'une cage occupée à disponible.")
             return value
 
@@ -60,7 +61,7 @@ class CompartmentSerializer(serializers.ModelSerializer):
             attrs = super().validate(attrs)
             capacity = attrs.get(
                 "capacity",
-                self.instance.capacity if self.instance else 3
+                self.instance.capacity if self.instance else 1
             )
             if self.instance and capacity < self.instance.occupied_count:
                 raise serializers.ValidationError({
@@ -103,7 +104,7 @@ class RabbitCageAssignmentSerializer(serializers.ModelSerializer):
 class TransferSerializer(serializers.Serializer):
         destination_id = serializers.IntegerField(min_value=1)
         reason = serializers.CharField(max_length=255, required=False, allow_blank=True, default="Transfert")
-        note = serializers.CharField(max_length=255, required=False, allow_blank=True, default="")
+        notes = serializers.CharField(max_length=255, required=False, allow_blank=True, default="")
 
 class CageCleaningSerializer(serializers.ModelSerializer):
         cage_code = serializers.CharField(source="cage.code", read_only=True)
@@ -114,13 +115,13 @@ class CageCleaningSerializer(serializers.ModelSerializer):
 
         class Meta:
             model = CageCleaning
-            fields = ["id","cage","performed_at","performed_by","compartment_code","cage_code","performed_by_username","created_at","compartment"]
-            read_only_fields = ["id","performed_by","created_at"]
+        fields = ["id", "cage", "compartment", "cleaning_type", "observations", "performed_at", "performed_by", "compartment_code", "cage_code", "performed_by_username", "created_at"]
+        read_only_fields = ["id", "performed_at", "performed_by", "created_at", "compartment_code", "cage_code", "performed_by_username"]
 
         def validate(self, attrs):
             cage = attrs.get("cage")
             compartment = attrs.get("compartment")
-            if compartment and cage and compartment.cage != cage.id:
+            if compartment and cage and compartment.cage_id != cage.id:
                 raise serializers.ValidationError({"compartment": "Le compartiment sélectionné n'appartient pas à la cage."})
             return attrs
         def create(self, validated_data):

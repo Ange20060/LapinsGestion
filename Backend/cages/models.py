@@ -81,14 +81,18 @@ class Cage(models.Model):
 
   @property
   def compartment_count(self):
-    return self.compartment.count()
+    return self.compartments.count()
 
   @property
   def occupied_compartment(self):
     return sum(
       1 for compartment in self.compartments.all()
-      if self.compartment.occupied_count > 0
+      if compartment.occupied_count > 0
     )
+
+  @property
+  def current_occupancy(self):
+    return sum(compartment.occupied_count for compartment in self.compartments.all())
   @property
   def total_capacity(self):
     return sum(
@@ -147,7 +151,7 @@ class Compartment(models.Model):
 
   @property
   def occupied_count(self):
-    return self.assignements.filter(ended_at__isnull= True).count()
+    return self.assignments.filter(ended_at__isnull=True).count()
 
   @property
   def available_places(self):

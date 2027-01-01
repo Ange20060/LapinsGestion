@@ -1,6 +1,27 @@
 from rest_framework import serializers
 
 
+class DashboardMonthSerializer(serializers.Serializer):
+    month = serializers.CharField()
+    rabbit_registrations = serializers.IntegerField()
+    births = serializers.IntegerField()
+    income = serializers.DecimalField(max_digits=16, decimal_places=2)
+    expenses = serializers.DecimalField(max_digits=16, decimal_places=2)
+    feed_consumption_kg = serializers.DecimalField(max_digits=14, decimal_places=3)
+
+
+class DashboardActivitySerializer(serializers.Serializer):
+    kind = serializers.CharField()
+    label = serializers.CharField()
+    detail = serializers.CharField()
+    occurred_at = serializers.DateTimeField()
+
+
+class DashboardHistorySerializer(serializers.Serializer):
+    months = DashboardMonthSerializer(many=True)
+    recent_activity = DashboardActivitySerializer(many=True)
+
+
 class LivestockDashboardSerializer(serializers.Serializer):
     total = serializers.IntegerField()
     active = serializers.IntegerField()
@@ -59,6 +80,7 @@ class HealthDashboardSerializer(serializers.Serializer):
     upcoming_records = serializers.IntegerField()
     overdue_records = serializers.IntegerField()
     records_this_month = serializers.IntegerField()
+    monthly_cost = serializers.DecimalField(max_digits=16, decimal_places=2)
 
 
 class FinanceDashboardSerializer(serializers.Serializer):

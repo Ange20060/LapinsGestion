@@ -4,13 +4,20 @@ from rest_framework import serializers
 
 class PinValidationMixin:
   def validate_pin(self, value):
-        if not re.match(r'[0-9]{6}', value or ""):
+        if not re.fullmatch(r'[0-9]{6}', value or ""):
             raise serializers.ValidationError("Le code PIN doit être composé uniquement de 6 chiffres.")
         return value
 
 class SetupSerializer(serializers.Serializer, PinValidationMixin):
-  username = serializers.CharField(max_length=150, required=True)
   pin = serializers.CharField(min_length=6,max_length=6,write_only=True,trim_whitespace=False,required=True)
+  pin_confirmation = serializers.CharField(min_length=6,max_length=6,write_only=True,trim_whitespace=False,required=True)
+
+  def validate(self, attrs):
+    self.validate_pin(attrs['pin'])
+    self.validate_pin(attrs['pin_confirmation'])
+    if attrs['pin'] != attrs['pin_confirmation']:
+      raise serializers.ValidationError({"pin_confirmation": "Les PIN ne correspondent pas."})
+    return attrs
 
 class SetPinSerializer(serializers.Serializer, PinValidationMixin):
   pin = serializers.CharField(min_length=6,max_length=6,write_only=True,trim_whitespace=False,required=True)

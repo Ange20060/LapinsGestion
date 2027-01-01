@@ -1,4 +1,3 @@
-from django.shortcuts import render
 from datetime import timedelta
 
 from django.utils import timezone
@@ -12,9 +11,8 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework.authtoken.models import Token
 
 from .models import User
-from .serializers import loginSerializer, SetPinSerializer
 from django.contrib.auth import get_user_model
-from .serializers import loginSerializer, SetPinSerializer, ChangePinSerializer
+from .serializers import SetupSerializer, loginSerializer, ChangePinSerializer
 
 User = get_user_model()
 
@@ -26,7 +24,7 @@ class SetupView(APIView):
   permission_classes = [AllowAny]
 
   def post(self, request):
-    serializer = loginSerializer(data=request.data)
+    serializer = SetupSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
 
     with transaction.atomic():
@@ -69,10 +67,8 @@ class LoginView(APIView):
 
           if not user.check_pin(pin):
             user.pin_failed_attempts += 1
-
             if user.pin_failed_attempts >= MAX_FAILED_ATTEMPTS:
               user.pin_locked_until = (timezone.now() + timedelta(minutes=LOCK_DURATION_MINUTES))
-            user.pin_failed_attempts = 0
             user.save(update_fields=['pin_failed_attempts', 'pin_locked_until'])
             return Response({"detail": "Identifiants incorrects."}, status=status.HTTP_401_UNAUTHORIZED)
           user.reset_pin_attempts()

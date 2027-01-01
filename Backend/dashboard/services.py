@@ -10,6 +10,71 @@ from breeding.models import Litter, Pregnancy
 from feeding.models import FeedType
 from health.models import HealthRecord
 from finance.models import FinancialTransaction
+from feeding.models import FeedMovement
+
+
+def get_dashboard_history(months=6):
+    """Return monthly facts and a merged activity feed from persisted records."""
+    today = timezone.localdate()
+    first = today.replace(day=1)
+    starts = []
+    cursor = first
+    for _ in range(max(1, min(months, 24))):
+        starts.append(cursor)
+        cursor = (cursor - timedelta(days=1)).replace(day=1)
+    starts.reverse()
+
+    history = []
+    for index, month_start in enumerate(starts):
+        next_month = starts[index + 1] if index + 1 < len(starts) else (
+            (month_start.replace(day=28) + timedelta(days=4)).replace(day=1)
+        )
+        month_transactions = FinancialTransaction.objects.filter(
+            transaction_date__gte=month_start,
+            transaction_date__lt=next_month,
+        )
+        history.append({
+            "month": month_start.strftime("%Y-%m"),
+            "rabbit_registrations": Rabbit.objects.filter(
+                created_at__date__gte=month_start,
+                created_at__date__lt=next_month,
+                is_archived=False,
+            ).count(),
+            "births": Litter.objects.filter(
+                birth_date__gte=month_start,
+                birth_date__lt=next_month,
+            ).aggregate(total=Sum("alive_count"))["total"] or 0,
+            "income": month_transactions.filter(
+                transaction_type="income"
+            ).aggregate(total=Sum("amount"))["total"] or Decimal("0.00"),
+            "expenses": month_transactions.filter(
+                transaction_type="expense"
+            ).aggregate(total=Sum("amount"))["total"] or Decimal("0.00"),
+            "feed_consumption_kg": FeedMovement.objects.filter(
+                movement_type=FeedMovement.MovementType.CONSUMPTION,
+                movement_date__gte=month_start,
+                movement_date__lt=next_month,
+            ).aggregate(total=Sum("quantity"))["total"] or Decimal("0.000"),
+        })
+
+    activities = []
+    for rabbit in Rabbit.objects.filter(is_archived=False).order_by("-created_at")[:12]:
+        activities.append({"kind": "rabbit", "label": "Lapin ajouté", "detail": rabbit.rabbit_code, "occurred_at": rabbit.created_at})
+    for litter in Litter.objects.select_related("pregnancy__mating__female").order_by("-created_at")[:12]:
+        activities.append({"kind": "birth", "label": "Naissance enregistrée", "detail": f"{litter.alive_count} lapereaux · {litter.pregnancy.mating.female.rabbit_code}", "occurred_at": litter.created_at})
+    for assignment in RabbitCageAssignment.objects.select_related("rabbit", "compartment").order_by("-started_at")[:12]:
+        activities.append({"kind": "cage", "label": "Affectation de cage", "detail": f"{assignment.rabbit.rabbit_code} · {assignment.compartment.code}", "occurred_at": assignment.started_at})
+    for movement in FeedMovement.objects.select_related("feed_type").order_by("-created_at")[:12]:
+        activities.append({"kind": "feeding", "label": movement.get_movement_type_display(), "detail": f"{movement.feed_type.name} · {movement.quantity} kg", "occurred_at": movement.created_at})
+    for record in HealthRecord.objects.select_related("rabbit").order_by("-created_at")[:12]:
+        activities.append({"kind": "health", "label": "Soin sanitaire", "detail": f"{record.rabbit.rabbit_code} · {record.title}", "occurred_at": record.created_at})
+    for transaction in FinancialTransaction.objects.order_by("-created_at")[:12]:
+        activities.append({"kind": "finance", "label": "Transaction", "detail": transaction.description, "occurred_at": transaction.created_at})
+    activities.sort(key=lambda item: item["occurred_at"], reverse=True)
+    for item in activities:
+        item["occurred_at"] = item["occurred_at"].isoformat()
+
+    return {"months": history, "recent_activity": activities[:20]}
 
 
 def get_dashboard_overview():
@@ -135,6 +200,10 @@ def get_dashboard_overview():
         event_date__gte=month_start,
         event_date__lt=next_month
     ).count()
+    health_cost_this_month = HealthRecord.objects.filter(
+        event_date__gte=month_start,
+        event_date__lt=next_month,
+    ).aggregate(total=Sum("cost"))["total"] or Decimal("0.00")
 
     # --------------------------------------------------
     # 6. FINANCES
@@ -211,6 +280,7 @@ def get_dashboard_overview():
             "upcoming_records": upcoming_health_records,
             "overdue_records": overdue_health_records,
             "records_this_month": health_records_this_month,
+            "monthly_cost": health_cost_this_month,
         },
 
         "finance": {

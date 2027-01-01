@@ -30,6 +30,8 @@ urlpatterns = [
 
     path("api/cages/", include("cages.urls")),
 
+    path("api/breeding/", include("breeding.urls")),
+
     path("api/feeding/", include("feeding.urls")),
 
     path("api/health/", include("health.urls")),

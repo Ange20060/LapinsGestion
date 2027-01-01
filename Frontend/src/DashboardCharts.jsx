@@ -1,0 +1,13 @@
+import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Activity, Rabbit } from 'lucide-react'
+
+export function HistoryChart({ title, rows, series, colors }) {
+  const hasData = rows?.some(row => series.some(key => Number(row[key]) > 0))
+  return <section className="panel chart-panel"><div className="panel-heading"><div><h3>{title}</h3><p>Données mensuelles enregistrées</p></div><span className="status-pill neutral">6 mois</span></div>{hasData ? <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><AreaChart data={rows} margin={{ top: 8, right: 8, left: -22, bottom: 0 }}><CartesianGrid stroke="#edf1ed" vertical={false}/><XAxis dataKey="month" tickFormatter={value => new Date(`${value}-02`).toLocaleDateString('fr-FR', { month: 'short' })} tick={{ fontSize: 9, fill: '#879489' }} axisLine={false} tickLine={false}/><YAxis tick={{ fontSize: 9, fill: '#879489' }} axisLine={false} tickLine={false}/><Tooltip/><defs>{series.map((key, index) => <linearGradient key={key} id={`fill-${key}`} x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={colors[index]} stopOpacity={.25}/><stop offset="95%" stopColor={colors[index]} stopOpacity={0}/></linearGradient>)}</defs>{series.map((key, index) => <Area key={key} type="monotone" dataKey={key} stroke={colors[index]} fill={`url(#fill-${key})`} strokeWidth={2}/>)}</AreaChart></ResponsiveContainer></div> : <div className="chart-empty"><div className="chart-empty-icon"><Activity size={19}/></div><strong>Aucune donnée sur cette période</strong><span>Les courbes apparaîtront après l’enregistrement d’événements.</span></div>}</section>
+}
+
+export function SexDistribution({ male = 0, female = 0, unknown = 0 }) {
+  const data = [{ name: 'Femelles', value: Number(female) }, { name: 'Mâles', value: Number(male) }, { name: 'Non renseigné', value: Number(unknown) }].filter(item => item.value > 0)
+  const colors = ['#d38a9a', '#648b6b', '#d5b06b']
+  return <section className="panel sex-panel"><div className="panel-heading"><div><h3>Répartition du cheptel</h3><p>Par sexe · valeurs actuelles</p></div><Rabbit size={17} color="#6f8d73"/></div>{data.length ? <div className="sex-chart"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={data} dataKey="value" nameKey="name" innerRadius={42} outerRadius={62} paddingAngle={3}>{data.map((item, index) => <Cell key={item.name} fill={colors[index]}/>)}</Pie><Tooltip/></PieChart></ResponsiveContainer><div className="sex-legend">{data.map((item, index) => <span key={item.name}><i style={{ background: colors[index] }}/>{item.name}<b>{item.value}</b></span>)}</div></div> : <div className="small-empty">Aucun lapin enregistré.</div>}</section>
+}
